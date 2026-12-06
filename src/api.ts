@@ -88,3 +88,23 @@ export function savePhrases(token: string, phraseContents: string[]) {
     { phrase_contents: phraseContents }
   );
 }
+
+export type Review = {
+  id: number;
+  phrase: string;
+  review_stage: number;
+  next_review_date: string;
+};
+
+export function fetchReviews(token: string) {
+  return authFetch<{ reviews: Review[] }>("/api/v1/reviews", token, "GET");
+}
+
+export function completeReview(token: string, id: number, correct: boolean) {
+  return authFetch<{ review: Review }>(
+    `/api/v1/reviews/${id}/complete`,
+    token,
+    "POST",
+    { correct }
+  );
+}
