@@ -52,40 +52,55 @@ export function PhraseSaver({ token, phrases, onUnauthorized }: Props) {
   // After saving, show the saved phrases instead of the checkboxes
   if (saved.length > 0) {
     return (
-      <div>
-        <h3>Saved phrases</h3>
-        <ul>
-          {saved.map((phrase) => (
-            <li key={phrase.id}>{phrase.content}</li>
-          ))}
-        </ul>
-      </div>
+      <section className="mt-6 pt-6 border-t border-gray-200">
+        <div role="status" className="p-4 rounded-md bg-green-50 text-green-800 border border-green-200">
+          <p className="font-bold mb-2">Saved phrases</p>
+          <ul className="list-disc pl-5 space-y-1">
+            {saved.map((phrase) => (
+              <li key={phrase.id} className="break-words">{phrase.content}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
     );
   }
 
+  // The look follows the phrase section of the Rails "diary detail" page
   return (
-    <div>
-      <h3>Suggested phrases</h3>
-      <p>Choose up to {MAX_SELECTION} phrases to review later.</p>
-      <ul>
+    <section className="mt-6 pt-6 border-t border-gray-200">
+      <h2 className="text-lg font-bold mb-2">Phrases to learn (up to {MAX_SELECTION})</h2>
+      <p className="text-sm text-gray-500 mb-4">Choose the phrases you want to save.</p>
+
+      {error && (
+        <div role="alert" className="mb-4 p-4 bg-red-50 text-red-800 border border-red-200 rounded-md">
+          {error}
+        </div>
+      )}
+
+      <ul className="space-y-3 mb-4">
         {phrases.map((phrase) => (
           <li key={phrase}>
-            <label>
+            <label className="flex items-start gap-3 cursor-pointer has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
               <input
                 type="checkbox"
                 checked={selected.includes(phrase)}
                 onChange={() => toggle(phrase)}
                 disabled={!selected.includes(phrase) && selected.length >= MAX_SELECTION}
+                className="mt-1 h-4 w-4 accent-indigo-600"
               />
-              {phrase}
+              <span className="text-gray-800 break-words">{phrase}</span>
             </label>
           </li>
         ))}
       </ul>
-      <button type="button" onClick={handleSave} disabled={loading || selected.length === 0}>
-        {loading ? "Saving..." : "Save phrases"}
+      <button
+        type="button"
+        onClick={handleSave}
+        disabled={loading || selected.length === 0}
+        className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded transition duration-200 cursor-pointer"
+      >
+        {loading ? "Saving..." : "Save selected phrases"}
       </button>
-      {error && <p>{error}</p>}
-    </div>
+    </section>
   );
 }

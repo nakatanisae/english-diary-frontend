@@ -58,34 +58,60 @@ export function ReviewList({ token, onUnauthorized }: Props) {
     }
   }
 
+  // The look follows the Rails "today's review" page
   return (
-    <section>
-      <h2>Today's review</h2>
-      {loading && <p>Loading...</p>}
-      {!loading && reviews.length === 0 && !error && <p>No phrases to review today.</p>}
+    <section className="max-w-3xl mx-auto bg-white p-4 sm:p-6 rounded-lg shadow-md">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Today's review</h1>
+        <p className="text-sm text-gray-500 mt-1">
+          Check the phrases to review, and record whether you remembered them.
+        </p>
+      </div>
 
-      <ul>
-        {reviews.map((review) => (
-          <li key={review.id}>
-            <span>{review.phrase}</span>
-            <button
-              type="button"
-              onClick={() => handleAnswer(review.id, true)}
-              disabled={answeringId !== null}
-            >
-              Correct
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAnswer(review.id, false)}
-              disabled={answeringId !== null}
-            >
-              Incorrect
-            </button>
-          </li>
-        ))}
-      </ul>
-      {error && <p>{error}</p>}
+      {error && (
+        <div role="alert" className="mb-4 p-4 bg-red-50 text-red-800 border border-red-200 rounded-md">
+          {error}
+        </div>
+      )}
+
+      {loading && <p className="text-gray-500">Loading...</p>}
+
+      {!loading && reviews.length === 0 && !error && (
+        <div className="text-center py-10 border border-dashed border-gray-300 rounded-lg">
+          <p className="text-gray-600">No phrases to review today.</p>
+        </div>
+      )}
+
+      {reviews.length > 0 && (
+        <ul className="space-y-4">
+          {reviews.map((review) => (
+            <li key={review.id} className="border border-gray-200 rounded-lg p-4">
+              <p className="text-lg text-gray-900 font-medium mb-3 break-words">{review.phrase}</p>
+              <p className="text-xs text-gray-500 mb-4">
+                Review stage: {review.review_stage} / Next review: {review.next_review_date}
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleAnswer(review.id, true)}
+                  disabled={answeringId !== null}
+                  className="flex-1 bg-green-600 hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded transition duration-200 cursor-pointer"
+                >
+                  {answeringId === review.id ? "Saving..." : "Correct"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAnswer(review.id, false)}
+                  disabled={answeringId !== null}
+                  className="flex-1 bg-orange-500 hover:bg-orange-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded transition duration-200 cursor-pointer"
+                >
+                  {answeringId === review.id ? "Saving..." : "Incorrect"}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
