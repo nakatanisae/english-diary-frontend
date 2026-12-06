@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import { ApiError, createDiary, type Diary } from "../api";
+import { PhraseSaver } from "./PhraseSaver";
 
 type Props = {
   token: string;
@@ -64,6 +65,12 @@ export function DiaryForm({ token, onUnauthorized }: Props) {
               <p>{diary.corrected_text}</p>
               <h3>Feedback</h3>
               <p>{diary.feedback}</p>
+              <PhraseSaver
+                key={diary.id}
+                token={token}
+                phrases={diary.suggested_phrases}
+                onUnauthorized={onUnauthorized}
+              />
             </>
           )}
         </div>

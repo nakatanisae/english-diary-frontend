@@ -74,3 +74,17 @@ export function createDiary(token: string, content: string) {
     { diary: { content } }
   );
 }
+
+export type Phrase = {
+  id: number;
+  content: string;
+};
+
+export function savePhrases(token: string, phraseContents: string[]) {
+  return authFetch<{ phrases: Phrase[] }>(
+    "/api/v1/phrases",
+    token,
+    "POST",
+    { phrase_contents: phraseContents }
+  );
+}
