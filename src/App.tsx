@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LoginForm } from "./components/LoginForm";
+import { DiaryForm } from "./components/DiaryForm";
 import type { User } from "./api";
 
 function App() {
@@ -40,6 +41,7 @@ function App() {
       <button type="button" onClick={handleLogout}>
         Log out
       </button>
+      <DiaryForm token={token} onUnauthorized={handleLogout} />
     </div>
   );
 }
