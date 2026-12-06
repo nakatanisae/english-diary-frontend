@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ApiError, completeReview, fetchReviews, type Review } from "../api";
+import { ReviewWriting } from "./ReviewWriting";
 
 type Props = {
   token: string;
@@ -8,6 +9,8 @@ type Props = {
 
 export function ReviewList({ token, onUnauthorized }: Props) {
   const [reviews, setReviews] = useState<Review[]>([]);
+  // Today's review phrases for writing practice
+  const [practicePhrases, setPracticePhrases] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   // The id of the review being sent (to disable the buttons meanwhile)
@@ -19,7 +22,10 @@ export function ReviewList({ token, onUnauthorized }: Props) {
 
     fetchReviews(token)
       .then((result) => {
-        if (!ignore) setReviews(result.reviews);
+        if (ignore) return;
+        setReviews(result.reviews);
+        // Older API versions do not return practice_phrases
+        setPracticePhrases(result.practice_phrases ?? []);
       })
       .catch((err) => {
         if (ignore) return;
@@ -39,14 +45,16 @@ export function ReviewList({ token, onUnauthorized }: Props) {
     };
   }, [token, onUnauthorized]);
 
-  async function handleAnswer(id: number, correct: boolean) {
+  async function handleAnswer(review: Review, correct: boolean) {
     setError("");
-    setAnsweringId(id);
+    setAnsweringId(review.id);
 
     try {
-      await completeReview(token, id, correct);
+      await completeReview(token, review.id, correct);
       // Remove the answered phrase from the list
-      setReviews((current) => current.filter((review) => review.id !== id));
+      setReviews((current) => current.filter((r) => r.id !== review.id));
+      // The next review date moves forward, so the phrase is no longer one of today's practice phrases
+      setPracticePhrases((current) => current.filter((phrase) => phrase !== review.phrase));
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         onUnauthorized();
@@ -93,7 +101,7 @@ export function ReviewList({ token, onUnauthorized }: Props) {
               <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   type="button"
-                  onClick={() => handleAnswer(review.id, true)}
+                  onClick={() => handleAnswer(review, true)}
                   disabled={answeringId !== null}
                   className="flex-1 bg-green-600 hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded transition duration-200 cursor-pointer"
                 >
@@ -101,7 +109,7 @@ export function ReviewList({ token, onUnauthorized }: Props) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleAnswer(review.id, false)}
+                  onClick={() => handleAnswer(review, false)}
                   disabled={answeringId !== null}
                   className="flex-1 bg-orange-500 hover:bg-orange-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded transition duration-200 cursor-pointer"
                 >
@@ -111,6 +119,11 @@ export function ReviewList({ token, onUnauthorized }: Props) {
             </li>
           ))}
         </ul>
+      )}
+
+      {/* Only shown when there are review phrases today (same as the Rails version) */}
+      {practicePhrases.length > 0 && (
+        <ReviewWriting token={token} phrases={practicePhrases} onUnauthorized={onUnauthorized} />
       )}
     </section>
   );

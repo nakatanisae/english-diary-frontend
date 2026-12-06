@@ -30,6 +30,7 @@ You write a diary that mixes Japanese and English, and AI corrects it. You save 
 | AI diary correction | The Gemini API rewrites your diary (Japanese and English mixed) into natural English and gives feedback in Japanese |
 | Saving phrases | Choose up to 3 phrases from the ones the AI suggests, and save them |
 | Today's review | Shows the phrases whose review date has come. When you record Correct / Incorrect, the next review date changes automatically |
+| Writing with review phrases | Write sentences using today's review phrases. The AI corrects them and tells you whether you used the phrases naturally |
 
 ### Learning flow
 
@@ -117,6 +118,6 @@ Open http://localhost:5173. By default, the Rails API allows requests (CORS) onl
 ## Future plans
 
 - **Improve the design**: I focused on features first, so there is almost no styling yet
-- **Move the remaining features from the Rails version**: the review calendar, lists of phrases and diaries, and correction of writing that uses the review phrases
+- **Move the remaining features from the Rails version**: the review calendar, and lists of phrases and diaries
 - **Replace the backend with Node.js**
 - **Reconsider where the token is stored**: localStorage can be read by JavaScript, so the token could be stolen if there is an XSS vulnerability. I will consider using an HttpOnly cookie
