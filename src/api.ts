@@ -96,8 +96,20 @@ export type Review = {
   next_review_date: string;
 };
 
+// reviews: phrases not answered yet today
+// practice_phrases: today's review phrases to use in writing practice
 export function fetchReviews(token: string) {
-  return authFetch<{ reviews: Review[] }>("/api/v1/reviews", token, "GET");
+  return authFetch<{ reviews: Review[]; practice_phrases: string[] }>("/api/v1/reviews", token, "GET");
+}
+
+// Save a writing that uses today's review phrases, and get the AI correction
+export function createReviewWriting(token: string, content: string) {
+  return authFetch<{ diary: Diary; correction_failed: boolean }>(
+    "/api/v1/review_writings",
+    token,
+    "POST",
+    { review_writing: { content } }
+  );
 }
 
 export function completeReview(token: string, id: number, correct: boolean) {
